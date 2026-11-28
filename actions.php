@@ -1,9 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Handles every form submission (create, update, delete, toggle, switch user),
-// then redirects back to the page (Post/Redirect/Get).
-
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     return;
 }
@@ -50,12 +47,7 @@ switch ($action) {
             redirect(page_url($page));
         }
 
-        $statement = db()->prepare(
-            'INSERT INTO tasks (user_id, title, tag, deadline, description, image, is_shared)
-             VALUES (:user_id, :title, :tag, :deadline, :description, :image, :is_shared)'
-        );
-        $statement->execute($data + ['user_id' => $userId, 'image' => $upload['filename']]);
-        $newId = (int) db()->lastInsertId();
+        $newId = task_insert($userId, $data + ['image' => $upload['filename']]);
 
         flash('success', 'Task "' . $data['title'] . '" was added.');
         redirect(page_url($data['is_shared'] === 1 ? 'shared' : 'personal', ['id' => $newId]));
@@ -95,13 +87,7 @@ switch ($action) {
             $image = null;
         }
 
-        $statement = db()->prepare(
-            'UPDATE tasks
-             SET title = :title, tag = :tag, deadline = :deadline, description = :description,
-                 image = :image, is_shared = :is_shared
-             WHERE id = :id AND user_id = :user_id'
-        );
-        $statement->execute($data + ['image' => $image, 'id' => $id, 'user_id' => $userId]);
+        task_update($id, $userId, $data + ['image' => $image]);
 
         flash('success', 'Task "' . $data['title'] . '" was updated.');
         redirect(page_url($data['is_shared'] === 1 ? 'shared' : 'personal', ['id' => $id]));
@@ -115,8 +101,7 @@ switch ($action) {
             redirect(page_url($page));
         }
 
-        $statement = db()->prepare('UPDATE tasks SET is_done = 1 - is_done WHERE id = :id AND user_id = :user_id');
-        $statement->execute(['id' => $id, 'user_id' => $userId]);
+        task_update($id, $userId, ['is_done' => (int) $task['is_done'] === 1 ? 0 : 1]);
 
         flash('success', 'Task "' . $task['title'] . '" marked as ' . ((int) $task['is_done'] === 1 ? 'not done.' : 'done.'));
         redirect(page_url($page, ['id' => $id]));
@@ -130,9 +115,7 @@ switch ($action) {
             redirect(page_url($page));
         }
 
-        delete_image($task['image']);
-        $statement = db()->prepare('DELETE FROM tasks WHERE id = :id AND user_id = :user_id');
-        $statement->execute(['id' => $id, 'user_id' => $userId]);
+        task_remove($task, $userId);
 
         flash('success', 'Task "' . $task['title'] . '" was deleted.');
         redirect(page_url($page));
