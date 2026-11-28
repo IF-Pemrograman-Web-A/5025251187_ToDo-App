@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = 'todo-shell-' + VERSION;
 const PAGES_CACHE = 'todo-pages-' + VERSION;
 const IMAGES_CACHE = 'todo-images-' + VERSION;
@@ -38,7 +38,6 @@ self.addEventListener('install', function (event) {
                         await pages.put(url, response);
                     }
                 } catch (error) {
-                    // Abaikan error saat mengambil halaman PHP
                 }
             }));
 
@@ -123,6 +122,9 @@ self.addEventListener('fetch', function (event) {
 
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
+
+    // REST API: selalu langsung ke server, jangan pernah di-cache (termasuk saat dibuka di tab browser)
+    if (url.pathname.indexOf('/api/') !== -1) return;
 
     if (request.mode === 'navigate') {
         event.respondWith(handleNavigation(request));
