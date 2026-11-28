@@ -6,6 +6,7 @@
     <meta name="description" content="Organizational to-do list with personal and shared tasks.">
     <title><?= $page === 'shared' ? 'Shared' : 'Personal' ?> Tasks - My To Do</title>
     <meta name="theme-color" content="#2563eb">
+    <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
