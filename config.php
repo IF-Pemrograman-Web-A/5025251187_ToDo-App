@@ -12,8 +12,11 @@ define('UPLOAD_DIR', __DIR__ . '/uploads/');
 define('UPLOAD_URL', 'uploads/');
 define('MAX_UPLOAD_BYTES', 2 * 1024 * 1024);
 
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
-session_start();
+// The REST API (api/index.php) defines API_MODE and starts a session only when it needs one.
+if (!defined('API_MODE')) {
+    session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
+    session_start();
+}
 
 function db(): PDO
 {
@@ -32,6 +35,10 @@ function db(): PDO
                 ]
             );
         } catch (PDOException $exception) {
+            if (defined('API_MODE')) {
+                api_error(503, 'database_unavailable', 'The database is not reachable. Make sure MySQL is running and data.sql has been imported.');
+            }
+
             http_response_code(500);
             echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Database error</title></head><body>';
             echo '<h1>Cannot connect to the database</h1>';
