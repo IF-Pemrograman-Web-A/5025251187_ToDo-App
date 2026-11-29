@@ -11,7 +11,10 @@
         </div>
     <?php endif; ?>
 
-    <form method="post" action="index.php" enctype="multipart/form-data">
+    <div id="form-errors" class="flash flash-error" role="alert" tabindex="-1" hidden></div>
+
+    <form method="post" action="index.php" enctype="multipart/form-data" id="task-form"
+          data-mode="<?= $editing !== null ? 'update' : 'create' ?>"<?= $editing !== null ? ' data-task-id="' . (int) $editing['id'] . '"' : '' ?>>
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="<?= $editing !== null ? 'update' : 'create' ?>">
         <input type="hidden" name="page" value="<?= e($page) ?>">
